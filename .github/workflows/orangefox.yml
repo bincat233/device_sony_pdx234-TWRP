@@ -62,6 +62,14 @@ jobs:
           git apply device/sony/pdx234/patches/haptics-input-ff.patch
           grep -c 'FF_RUMBLE' bootable/recovery/minuitwrp/events.cpp
 
+      - name: Patch theme gesture zones
+        run: |
+          set -e
+          cd ~/build/fox_${FOX_BRANCH}
+          git apply --check device/sony/pdx234/patches/gesture-zones.patch
+          git apply device/sony/pdx234/patches/gesture-zones.patch
+          echo "gesture zones widened"
+
       - name: Patch framework haptics (cs40l25 LED path)
         run: |
           set -e
