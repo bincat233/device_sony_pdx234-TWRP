@@ -1,0 +1,28 @@
+name: OrangeFox Recovery Build (pdx234)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build OrangeFox R12.1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+
+      - name: Build OrangeFox
+        uses: UWU-TEAM/UWU-OrangeFox-Builder@main
+        with:
+          FOX_SYNC_BRANCH: "12.1"
+          USER_NAME: "bincat233"
+          USER_EMAIL: "bincat233@users.noreply.github.com"
+          DEVICE_TREE: "https://github.com/bincat233/device_sony_pdx234-TWRP"
+          DEVICE_TREE_BRANCH: "fox_12.1"
+          DEVICE_PATH: "device/sony/pdx234"
+          DEVICE_NAME: "pdx234"
+          BUILD_TARGET: "recovery"
+          COMMON_TREE: "https://github.com/bincat233/device_sony_sm8550-common-TWRP"
+          COMMON_BRANCH: "android-12.1"
+          COMMON_PATH: "device/sony/sm8550-common"
+          GH_RELEASE: "true"
