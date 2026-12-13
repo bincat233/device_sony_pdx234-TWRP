@@ -2,8 +2,8 @@ export TARGET_ARCH="arm64-v8a"
 
 # Some about us
 #export FOX_VARIANT="A12"
-export FOX_VERSION="R12.1"
-export OF_MAINTAINER=RealNoobKanger
+export FOX_MAINTAINER_PATCH_VERSION="bincat233-1"
+export OF_MAINTAINER=bincat233
 
 # Screen
 export OF_SCREEN_H=2520
