@@ -54,6 +54,14 @@ jobs:
           git clone https://github.com/bincat233/device_sony_sm8550-common-TWRP -b android-12.1 device/sony/sm8550-common
           git clone https://github.com/bincat233/device_sony_pdx234-TWRP -b fox_12.1 device/sony/pdx234
 
+      - name: Patch framework haptics (input force-feedback)
+        run: |
+          set -e
+          cd ~/build/fox_${FOX_BRANCH}
+          git apply --check device/sony/pdx234/patches/haptics-input-ff.patch
+          git apply device/sony/pdx234/patches/haptics-input-ff.patch
+          grep -c 'FF_RUMBLE' bootable/recovery/minuitwrp/events.cpp
+
       - name: Patch framework haptics (cs40l25 LED path)
         run: |
           set -e
