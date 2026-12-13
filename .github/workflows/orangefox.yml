@@ -39,7 +39,9 @@ jobs:
           mkdir -p ~/build && cd ~/build
           git config --global user.name "bincat233"
           git config --global user.email "bincat233@users.noreply.github.com"
-          echo "${GITHUB_TOKEN}" | gh auth login --with-token
+          echo "${GITHUB_TOKEN}" >> token.txt
+          unset GITHUB_TOKEN
+          gh auth login --with-token < token.txt
           git clone https://gitlab.com/OrangeFox/sync.git
           cd sync
           ./orangefox_sync.sh --branch ${FOX_BRANCH} --path ~/build/fox_${FOX_BRANCH}
