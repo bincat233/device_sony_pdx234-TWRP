@@ -1,4 +1,4 @@
-name: OrangeFox Recovery Build (pdx234)
+name: OrangeFox Recovery Build (pdx234, custom)
 
 on:
   workflow_dispatch:
@@ -8,26 +8,79 @@ permissions:
 
 jobs:
   build:
-    name: Build OrangeFox R12.1
+    name: Build OrangeFox R12.1 (vibrated LEDS patch)
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      FOX_BRANCH: "12.1"
+      CODE: "pdx234"
     steps:
       - name: Checkout device tree
         uses: actions/checkout@v4
 
-      - name: Build OrangeFox
-        uses: UWU-TEAM/UWU-OrangeFox-Builder@main
+      - name: Cleanup runner
+        uses: rokibhasansagar/slimhub_actions@main
+
+      - name: Swap space
+        uses: pierotofy/set-swap-space@master
         with:
-          FOX_SYNC_BRANCH: "12.1"
-          USER_NAME: "bincat233"
-          USER_EMAIL: "bincat233@users.noreply.github.com"
-          DEVICE_TREE: "https://github.com/bincat233/device_sony_pdx234-TWRP"
-          DEVICE_TREE_BRANCH: "fox_12.1"
-          DEVICE_PATH: "device/sony/pdx234"
-          DEVICE_NAME: "pdx234"
-          BUILD_TARGET: "recovery"
-          COMMON_TREE: "https://github.com/bincat233/device_sony_sm8550-common-TWRP"
-          COMMON_BRANCH: "android-12.1"
-          COMMON_PATH: "device/sony/sm8550-common"
-          GH_RELEASE: "true"
+          swap-size-gb: 15
+
+      - name: Build environment
+        run: |
+          sudo apt-get install -y apt-utils aria2 figlet
+          git clone https://github.com/akhilnarang/scripts.git .sc
+          sudo bash .sc/setup/android_build_env.sh
+          sudo apt-get install -y python3-all-dev libtinfo6 libncurses6 libncurses-dev lsb-release
+
+      - name: Sync OrangeFox source
+        run: |
+          set -e
+          mkdir -p ~/build && cd ~/build
+          git config --global user.name "bincat233"
+          git config --global user.email "bincat233@users.noreply.github.com"
+          echo "${GITHUB_TOKEN}" >> token.txt
+          unset GITHUB_TOKEN
+          gh auth login --with-token < token.txt
+          git clone https://gitlab.com/OrangeFox/sync.git
+          cd sync
+          ./orangefox_sync.sh --branch ${FOX_BRANCH} --path ~/build/fox_${FOX_BRANCH}
+          cd ~/build/fox_${FOX_BRANCH}
+          [[ -d bootable/recovery/gui/theme ]] || git clone https://gitlab.com/OrangeFox/misc/theme.git bootable/recovery/gui/theme
+          [[ -d external/nano ]] || git clone https://github.com/LineageOS/android_external_nano -b lineage-19.1 external/nano
+          [[ -d external/libncurses ]] || git clone https://github.com/LineageOS/android_external_libncurses -b lineage-19.1 external/libncurses
+          [[ -d external/bash ]] || git clone https://github.com/LineageOS/android_external_bash -b lineage-19.1 external/bash
+          [[ -d external/lptools ]] || git clone https://github.com/phhusson/vendor_lptools external/lptools
+          git clone https://github.com/bincat233/device_sony_sm8550-common-TWRP -b android-12.1 device/sony/sm8550-common
+          git clone https://github.com/bincat233/device_sony_pdx234-TWRP -b fox_12.1 device/sony/pdx234
+
+      - name: Patch framework haptics (cs40l25 LED path)
+        run: |
+          set -e
+          cd ~/build/fox_${FOX_BRANCH}
+          sed -i 's|/sys/class/leds/vibrator/duration|/sys/class/leds/cs40l25:vibrator/duration|' bootable/recovery/minuitwrp/events.cpp
+          sed -i 's|/sys/class/leds/vibrator/activate|/sys/class/leds/cs40l25:vibrator/activate|' bootable/recovery/minuitwrp/events.cpp
+          grep -n 'cs40l25' bootable/recovery/minuitwrp/events.cpp
+
+      - name: Build
+        run: |
+          set -e
+          cd ~/build/fox_${FOX_BRANCH}
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          lunch twrp_${CODE}-eng
+          mka adbd recoveryimage -j$(nproc --all) 2>&1 | tee build.log
+          grep -q "#### build completed successfully" build.log
+
+      - name: Release
+        run: |
+          set -e
+          cd ~/build/fox_${FOX_BRANCH}
+          OUT=out/target/product/${CODE}
+          ZIP=$(ls ${OUT}/OrangeFox*.zip)
+          md5sum ${ZIP} > ${ZIP}.md5
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          gh release create ${GITHUB_RUN_ID} ${ZIP} ${ZIP}.md5 \
+            -R "https://github.com/${GITHUB_REPOSITORY}" \
+            --title "🦊 OrangeFox Recovery for Xperia 1 V (${CODE}) // ${DATE}" \
+            --notes "Custom build: framework fox_12.1 HEAD + cs40l25 LED haptics patch. Device tree: ${GITHUB_SHA}"
