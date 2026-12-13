@@ -33,12 +33,9 @@
 TW_FRAMERATE := 120
 
 # Vibrator
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
 
 # TARGET_RECOVERY_DEVICE_MODULES += libexpat android.hardware.vibrator-V2-ndk
 # RECOVERY_LIBRARY_SOURCE_FILES += \
 #      $(TARGET_OUT_SHARED_LIBRARIES)/libexpat.so \
 #      $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.vibrator-V2-ndk.so
 
-# recovery 环境无 AIDL vibrator HAL，框架默认振动路径会同步阻塞 UI 线程数秒（点击卡顿根源），整体禁用
-TW_NO_HAPTICS := true
