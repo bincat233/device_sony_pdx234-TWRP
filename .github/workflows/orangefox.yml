@@ -66,8 +66,8 @@ jobs:
         run: |
           set -e
           cd ~/build/fox_${FOX_BRANCH}
-          git apply --check device/sony/pdx234/patches/gesture-zones.patch
-          git apply device/sony/pdx234/patches/gesture-zones.patch
+          git apply --directory=bootable/recovery --check device/sony/pdx234/patches/gesture-zones.patch
+          git apply --directory=bootable/recovery device/sony/pdx234/patches/gesture-zones.patch
           echo "gesture zones widened"
 
       - name: Patch framework haptics (cs40l25 LED path)
