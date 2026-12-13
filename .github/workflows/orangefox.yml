@@ -68,9 +68,10 @@ jobs:
           cd ~/build/fox_${FOX_BRANCH}
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
-          lunch twrp_${CODE}-eng 2>&1 | tee lunch.log
+          lunch twrp_${CODE}-eng > lunch.log 2>&1
           echo "lunch exit code: $?"
           tail -15 lunch.log
+          echo "TARGET_PRODUCT after lunch: $TARGET_PRODUCT"
           set -e
           mka adbd recoveryimage -j$(nproc --all) 2>&1 | tee build.log
           grep -q "#### build completed successfully" build.log
