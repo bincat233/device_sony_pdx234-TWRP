@@ -1,11 +1,18 @@
 --- a/bootable/recovery/minuitwrp/events.cpp
 +++ b/bootable/recovery/minuitwrp/events.cpp
-@@ -182,9 +182,15 @@
+@@ -182,9 +182,22 @@
          write_to_file(VIBRATOR_TIMEOUT_FILE, tout);
      }
  #else
-+    /* cs40l25 driver requires a trailing newline in sysfs writes;
-+     * framework write_to_file() omits it, causing endless vibration. */
++    /* pdx234 cs40l25 LED vib: activate/duration/state are transient-
++     * trigger files. The trigger only arms after state is set to 2;
++     * otherwise activate=1 stays on forever (endless vibration). */
++    static bool st_armed = false;
++    if (!st_armed) {
++        std::ofstream st(LEDS_HAPTICS_STATE_FILE);
++        st << "2\n";
++        st_armed = true;
++    }
 +    {
 +        std::ofstream dur(LEDS_HAPTICS_DURATION_FILE);
 +        dur << timeout_ms << "\n";
