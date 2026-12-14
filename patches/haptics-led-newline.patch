@@ -1,6 +1,6 @@
 --- a/bootable/recovery/minuitwrp/events.cpp
 +++ b/bootable/recovery/minuitwrp/events.cpp
-@@ -182,9 +182,22 @@
+@@ -182,9 +182,24 @@
          write_to_file(VIBRATOR_TIMEOUT_FILE, tout);
      }
  #else
