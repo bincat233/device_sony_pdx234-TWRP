@@ -54,13 +54,6 @@ jobs:
           git clone https://github.com/bincat233/device_sony_sm8550-common-TWRP -b android-12.1 device/sony/sm8550-common
           git clone https://github.com/bincat233/device_sony_pdx234-TWRP -b fox_12.1 device/sony/pdx234
 
-      - name: Patch framework haptics (LED writes need trailing newline)
-        run: |
-          set -e
-          cd ~/build/fox_${FOX_BRANCH}
-          git apply --check device/sony/pdx234/patches/haptics-led-newline.patch
-          git apply device/sony/pdx234/patches/haptics-led-newline.patch
-          grep -c 'std::ofstream' bootable/recovery/minuitwrp/events.cpp
 
       - name: Patch theme gesture zones
         run: |
