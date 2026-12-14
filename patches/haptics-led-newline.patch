@@ -1,6 +1,14 @@
 --- a/bootable/recovery/minuitwrp/events.cpp
 +++ b/bootable/recovery/minuitwrp/events.cpp
-@@ -182,9 +182,24 @@
+@@ -63,6 +63,7 @@
+ 
+ #define LEDS_HAPTICS_DURATION_FILE	"/sys/class/leds/vibrator/duration"
+ #define LEDS_HAPTICS_ACTIVATE_FILE	"/sys/class/leds/vibrator/activate"
++#define LEDS_HAPTICS_STATE_FILE	"/sys/class/leds/vibrator/state"
+ 
+ #ifndef SYN_REPORT
+ #define SYN_REPORT          0x00
+@@ -182,9 +183,24 @@
          write_to_file(VIBRATOR_TIMEOUT_FILE, tout);
      }
  #else
