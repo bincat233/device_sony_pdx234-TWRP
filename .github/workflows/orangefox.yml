@@ -76,6 +76,8 @@ jobs:
           cd ~/build/fox_${FOX_BRANCH}
           sed -i 's|/sys/class/leds/vibrator/duration|/sys/class/leds/cs40l25:vibrator/duration|' bootable/recovery/minuitwrp/events.cpp
           sed -i 's|/sys/class/leds/vibrator/activate|/sys/class/leds/cs40l25:vibrator/activate|' bootable/recovery/minuitwrp/events.cpp
+          sed -i 's|/sys/class/leds/vibrator/state|/sys/class/leds/cs40l25:vibrator/state|' bootable/recovery/minuitwrp/events.cpp
+          grep -c 'cs40l25:vibrator' bootable/recovery/minuitwrp/events.cpp
           grep -n 'cs40l25' bootable/recovery/minuitwrp/events.cpp
 
       - name: Build
