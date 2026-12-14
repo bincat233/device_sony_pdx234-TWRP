@@ -54,21 +54,38 @@ jobs:
           git clone https://github.com/bincat233/device_sony_sm8550-common-TWRP -b android-12.1 device/sony/sm8550-common
           git clone https://github.com/bincat233/device_sony_pdx234-TWRP -b fox_12.1 device/sony/pdx234
 
+
+      - name: Patch theme gesture zones
+        run: |
+          set -e
+          cd ~/build/fox_${FOX_BRANCH}
+          git apply --directory=bootable/recovery --check device/sony/pdx234/patches/gesture-zones.patch
+          git apply --directory=bootable/recovery device/sony/pdx234/patches/gesture-zones.patch
+          echo "gesture zones widened"
+
       - name: Patch framework haptics (cs40l25 LED path)
         run: |
           set -e
           cd ~/build/fox_${FOX_BRANCH}
           sed -i 's|/sys/class/leds/vibrator/duration|/sys/class/leds/cs40l25:vibrator/duration|' bootable/recovery/minuitwrp/events.cpp
           sed -i 's|/sys/class/leds/vibrator/activate|/sys/class/leds/cs40l25:vibrator/activate|' bootable/recovery/minuitwrp/events.cpp
+          sed -i 's|/sys/class/leds/vibrator/state|/sys/class/leds/cs40l25:vibrator/state|' bootable/recovery/minuitwrp/events.cpp
+          echo "cs40l25 path count: $(grep -c 'cs40l25:vibrator' bootable/recovery/minuitwrp/events.cpp)"
+          sed -i 's|/sys/class/leds/vibrator/state|/sys/class/leds/cs40l25:vibrator/state|' bootable/recovery/minuitwrp/events.cpp
+          grep -c 'cs40l25:vibrator' bootable/recovery/minuitwrp/events.cpp
           grep -n 'cs40l25' bootable/recovery/minuitwrp/events.cpp
 
       - name: Build
         run: |
-          set -e
+          set +e
           cd ~/build/fox_${FOX_BRANCH}
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
-          lunch twrp_${CODE}-eng
+          lunch twrp_${CODE}-eng > lunch.log 2>&1
+          echo "lunch exit code: $?"
+          tail -15 lunch.log
+          echo "TARGET_PRODUCT after lunch: $TARGET_PRODUCT"
+          set -e
           mka adbd recoveryimage -j$(nproc --all) 2>&1 | tee build.log
           grep -q "#### build completed successfully" build.log
 
