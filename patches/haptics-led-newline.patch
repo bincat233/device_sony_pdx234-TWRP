@@ -5,8 +5,10 @@
      }
  #else
 +    /* pdx234 cs40l25 LED vib: activate/duration/state are transient-
-+     * trigger files. The trigger only arms after state is set to 2;
-+     * otherwise activate=1 stays on forever (endless vibration). */
++     * trigger files. state selects the transient brightness level and
++     * only 0 or 1 are accepted: with the default 0 the pulse is
++     * inverted (after "duration" ms vibration starts and never stops),
++     * state=1 (LED_FULL) gives a normal pulse that auto-stops. */
 +    static bool st_armed = false;
 +    if (!st_armed) {
 +        std::ofstream st(LEDS_HAPTICS_STATE_FILE);
