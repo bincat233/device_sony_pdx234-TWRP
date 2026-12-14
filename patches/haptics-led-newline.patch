@@ -10,7 +10,7 @@
 +    static bool st_armed = false;
 +    if (!st_armed) {
 +        std::ofstream st(LEDS_HAPTICS_STATE_FILE);
-+        st << "2\n";
++        st << "1\n";
 +        st_armed = true;
 +    }
 +    {
