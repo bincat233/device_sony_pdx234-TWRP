@@ -1,10 +1,14 @@
 # OrangeFox R12.1 · Sony Xperia 1 V (pdx234)
 
-这个仓库维护 XQ-DQ72 的 OrangeFox 构建流程和四份补丁。CI 直接从 [sony-sm8550-TWRP](https://github.com/sony-sm8550-TWRP) 获取两棵设备树。无需另外维护 fork 或初始化子模块。
+为 Sony Xperia 1 V（XQ-DQ72）构建非官方 OrangeFox R12.1，适配 CS40L25 触感反馈并扩大边缘返回手势区域。
+
+[下载发布包](https://github.com/bincat233/orangefox-pdx234/releases) · [构建记录](https://github.com/bincat233/orangefox-pdx234/actions/workflows/orangefox.yml)
+
+CI 直接从 [sony-sm8550-TWRP](https://github.com/sony-sm8550-TWRP) 获取两棵设备树。无需另外维护 fork 或初始化子模块。
 
 ## 构建
 
-在 GitHub Actions 手动运行 `OrangeFox Recovery Build (pdx234, custom)`。工作流同步 OrangeFox 12.1 和依赖，调用 `scripts/prepare.sh`，选择 `twrp_pdx234-eng`，构建成功后发布 OrangeFox ZIP 和 MD5 到当前仓库的 Release。工作流需要 contents 写权限。
+在 GitHub Actions 选择 `main` 分支，手动运行 `OrangeFox Recovery Build (pdx234, custom)`。工作流同步 OrangeFox 12.1 和依赖，调用 `scripts/prepare.sh`，选择 `twrp_pdx234-eng`，构建成功后发布 OrangeFox ZIP 和 MD5 到当前仓库的 Release。工作流需要 contents 写权限。
 
 本地只准备源码时，先按 [工作流](.github/workflows/orangefox.yml) 的同步步骤准备全新的 OrangeFox 源码目录（含主题），然后从本仓库执行：
 
@@ -28,7 +32,9 @@
 
 ## 迁移基线
 
-旧的 [pdx234](https://github.com/bincat233/device_sony_pdx234-TWRP/commit/1c7d7b4300959f69fa7633c319cf6bc811cdfe2c) 和 [sm8550-common](https://github.com/bincat233/device_sony_sm8550-common-TWRP/commit/532cefb45dad032758425f020ef3b472c2fe5a6b) 仅作历史参考。迁移时排除移入本仓库的 `.github/` 和 `patches/` 后，两棵树的 `git write-tree` 结果分别为：
+`android-12.1` 和 `fox_12.1` 是历史分支，其工作流依赖已停用的 common fork。请使用 `main` 构建。
+
+旧版机型树基线为 [1c7d7b4](https://github.com/bincat233/orangefox-pdx234/commit/1c7d7b4300959f69fa7633c319cf6bc811cdfe2c)。公共树基线为 [上游 c8b46a3](https://github.com/sony-sm8550-TWRP/device_sony_sm8550-common-TWRP/commit/c8b46a320de571a20c644013aec6fcc8e0b9f1f2) 加上本仓库的 `sm8550-common.patch`（原提交 `532cefb`）。迁移时排除移入本仓库的 `.github/` 和 `patches/` 后，两棵树的 `git write-tree` 结果分别为：
 
 ```text
 pdx234         27fcc1c5707c489079a9c446d0453a8136247a10
