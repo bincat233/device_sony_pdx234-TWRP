@@ -1,0 +1,3 @@
+# Historical local checkouts only. No build step reads these directories.
+/device_sony_pdx234/
+/device_sony_sm8550-common/

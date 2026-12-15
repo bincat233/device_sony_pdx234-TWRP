@@ -1,0 +1,85 @@
+name: OrangeFox Recovery Build (pdx234, custom)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build OrangeFox R12.1 (cs40l25)
+    runs-on: ubuntu-latest
+    env:
+      FOX_BRANCH: "12.1"
+      CODE: "pdx234"
+    steps:
+      - name: Checkout build configuration
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Cleanup runner
+        uses: rokibhasansagar/slimhub_actions@main
+
+      - name: Swap space
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 15
+
+      - name: Build environment
+        run: |
+          sudo apt-get install -y apt-utils aria2 figlet
+          git clone https://github.com/akhilnarang/scripts.git .sc
+          sudo bash .sc/setup/android_build_env.sh
+          sudo apt-get install -y python3-all-dev libtinfo6 libncurses6 libncurses-dev lsb-release
+
+      - name: Sync OrangeFox source
+        run: |
+          set -e
+          mkdir -p ~/build && cd ~/build
+          git config --global user.name "bincat233"
+          git config --global user.email "bincat233@users.noreply.github.com"
+          git clone https://gitlab.com/OrangeFox/sync.git
+          cd sync
+          ./orangefox_sync.sh --branch ${FOX_BRANCH} --path ~/build/fox_${FOX_BRANCH}
+          cd ~/build/fox_${FOX_BRANCH}
+          [[ -d bootable/recovery/gui/theme ]] || git clone https://gitlab.com/OrangeFox/misc/theme.git bootable/recovery/gui/theme
+          [[ -d external/nano ]] || git clone https://github.com/LineageOS/android_external_nano -b lineage-19.1 external/nano
+          [[ -d external/libncurses ]] || git clone https://github.com/LineageOS/android_external_libncurses -b lineage-19.1 external/libncurses
+          [[ -d external/bash ]] || git clone https://github.com/LineageOS/android_external_bash -b lineage-19.1 external/bash
+          [[ -d external/lptools ]] || git clone https://github.com/phhusson/vendor_lptools external/lptools
+
+      - name: Prepare pinned Sony trees and patch OrangeFox
+        run: ./scripts/prepare.sh "$HOME/build/fox_${FOX_BRANCH}"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          cd ~/build/fox_${FOX_BRANCH}
+          set +e
+          source build/envsetup.sh || exit 1
+          export ALLOW_MISSING_DEPENDENCIES=true
+          lunch twrp_${CODE}-eng > lunch.log 2>&1
+          status=$?
+          tail -15 lunch.log
+          set -e
+          [[ $status == 0 && $TARGET_PRODUCT == "twrp_${CODE}" ]]
+          mka adbd recoveryimage -j"$(nproc --all)" 2>&1 | tee build.log
+          grep -q '#### build completed successfully' build.log
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ~/build/fox_${FOX_BRANCH}
+          shopt -s nullglob
+          packages=(out/target/product/"$CODE"/OrangeFox*.zip)
+          [[ ${#packages[@]} == 1 ]] || { echo "Expected one OrangeFox ZIP"; exit 1; }
+          zip=${packages[0]}
+          md5sum "$zip" > "$zip.md5"
+          DATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          gh release create "$GITHUB_RUN_ID" "$zip" "$zip.md5" \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "🦊 OrangeFox Recovery for Xperia 1 V (${CODE}) // ${DATE}" \
+            --notes "OrangeFox ${FOX_BRANCH}, cs40l25 haptics and gesture zones. Build configuration: ${GITHUB_SHA}"

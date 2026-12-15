@@ -1,0 +1,57 @@
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 346c1fa..33bec94 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -33,9 +33,9 @@
+ TW_FRAMERATE := 120
+ 
+ # Vibrator
+-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
+ 
+ # TARGET_RECOVERY_DEVICE_MODULES += libexpat android.hardware.vibrator-V2-ndk
+ # RECOVERY_LIBRARY_SOURCE_FILES += \
+ #      $(TARGET_OUT_SHARED_LIBRARIES)/libexpat.so \
+ #      $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.vibrator-V2-ndk.so
++
+diff --git a/vendorsetup.sh b/vendorsetup.sh
+index 4f59372..3a93f2c 100644
+--- a/vendorsetup.sh
++++ b/vendorsetup.sh
+@@ -2,8 +2,8 @@ export TARGET_ARCH="arm64-v8a"
+ 
+ # Some about us
+ #export FOX_VARIANT="A12"
+-export FOX_VERSION="R12.1"
+-export OF_MAINTAINER=RealNoobKanger
++export FOX_MAINTAINER_PATCH_VERSION=1
++export OF_MAINTAINER=bincat233
+ 
+ # Screen
+ export OF_SCREEN_H=2520
+@@ -36,15 +36,14 @@ export OF_RUN_POST_FORMAT_PROCESS=1
+ 
+ # OTA for custom ROMs
+ export OF_SUPPORT_ALL_PAYLOAD_OTA_UPDATES=1
+-export OF_SUPPORT_ALL_BLOCK_OTA_UPDATES=1
++# VANILLA(虚拟AB)模式下强制为0，见框架orangefox.mk:112
++export OF_SUPPORT_ALL_BLOCK_OTA_UPDATES=0
+ export OF_FIX_OTA_UPDATE_MANUAL_FLASH_ERROR=1
+ 
+ # OTA
+ export OF_KEEP_DM_VERITY=1
+-export OF_SUPPORT_ALL_BLOCK_OTA_UPDATES=1
+ export OF_FIX_OTA_UPDATE_MANUAL_FLASH_ERROR=1
+ export OF_DISABLE_MIUI_OTA_BY_DEFAULT=1
+-export OF_SUPPORT_ALL_BLOCK_OTA_UPDATES=0
+ 
+ # For some reason this is dumb and necessary
+ export FOX_BUGGED_AOSP_ARB_WORKAROUND="1601559499"
+@@ -61,7 +60,7 @@ export FOX_USE_TAR_BINARY="1"
+ export FOX_ASH_IS_BASH="1"
+ export FOX_REPLACE_BUSYBOX_PS="1"
+ export FOX_USE_BASH_SHELL="1"
+-export USE_LZMA_COMPRESSION="1"
++export OF_USE_LZMA_COMPRESSION=1
+ export FOX_USE_NANO_EDITOR="1"
+ export OF_DONT_KEEP_LOG_HISTORY="1"
+ export OF_NO_SPLASH_CHANGE="1"

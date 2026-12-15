@@ -1,0 +1,15 @@
+diff --git a/twrp/recovery/root/init.recovery.qcom.rc b/twrp/recovery/root/init.recovery.qcom.rc
+index b1f981e..d0fa739 100644
+--- a/twrp/recovery/root/init.recovery.qcom.rc
++++ b/twrp/recovery/root/init.recovery.qcom.rc
+@@ -44,6 +44,10 @@ on fs
+     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+ 
+ on boot
++    # cs40l25 haptics: arm transient trigger (state=1) so framework
++    # duration/activate writes pulse normally instead of inverting
++    wait /sys/class/leds/cs40l25:vibrator/device
++    write /sys/class/leds/cs40l25:vibrator/state 1
+     wait /sys/devices/virtual/input/lxs_ts_input/after_probe
+     write /sys/devices/virtual/input/lxs_ts_input/after_probe 1
+     setprop sys.usb.config adb

@@ -1,0 +1,46 @@
+--- a/gui/theme/portrait_hdpi/pages/templates/navbar.xml
++++ b/gui/theme/portrait_hdpi/pages/templates/navbar.xml
+@@ -35,17 +35,17 @@
+ 			<gesture>
+ 				<condition var1="tw_busy" var2="0"/>
+ 				<condition var1="gst_back_left" var2="1"/>
+-				<placement x="0" y="%ab_h%" w="48" h="%gst_keyboard_y%"/>
++				<placement x="0" y="%ab_h%" w="96" h="%gst_keyboard_y%"/>
+ 				<fill color="#00000000"/>
+-				<settings side="2" sense="200" />
++				<settings side="2" sense="80" />
+ 				<action function="key">back</action>
+ 			</gesture>
+ 			<gesture>
+ 				<condition var1="tw_busy" var2="0"/>
+ 				<condition var1="gst_back_right" var2="1"/>
+-				<placement x="1032" y="%ab_h%" w="48" h="%gst_keyboard_y%"/>
++				<placement x="1032" y="%ab_h%" w="96" h="%gst_keyboard_y%"/>
+ 				<fill color="#00000000"/>
+-				<settings side="1" sense="200" />
++				<settings side="1" sense="80" />
+ 				<action function="key">back</action>
+ 			</gesture>
+ 		</template>
+@@ -63,17 +63,17 @@
+ 			<gesture>
+ 				<condition var1="tw_busy" var2="0"/>
+ 				<condition var1="gst_back_left" var2="1"/>
+-				<placement x="0" y="%ab_h%" w="48" h="%screen_h%"/>
++				<placement x="0" y="%ab_h%" w="96" h="%screen_h%"/>
+ 				<fill color="#00000000"/>
+-				<settings side="2" sense="200" />
++				<settings side="2" sense="80" />
+ 				<action function="key">back</action>
+ 			</gesture>
+ 			<gesture>
+ 				<condition var1="tw_busy" var2="0"/>
+ 				<condition var1="gst_back_right" var2="1"/>
+-				<placement x="1032" y="%ab_h%" w="48" h="%screen_h%"/>
++				<placement x="1032" y="%ab_h%" w="96" h="%screen_h%"/>
+ 				<fill color="#00000000"/>
+-				<settings side="1" sense="200" />
++				<settings side="1" sense="80" />
+ 				<action function="key">back</action>
+ 			</gesture>
+ 		</template>
